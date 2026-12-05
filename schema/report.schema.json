@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/brianmcallister/harness-telemetry-reporting/schema/report.schema.json",
+  "title": "Harness telemetry report",
+  "description": "Structured report built from coding-agent telemetry for one pull request. Version 1.",
+  "type": "object",
+  "$defs": {
+    "nullableNumber": { "type": ["number", "null"] },
+    "tokens": {
+      "type": "object",
+      "required": ["input", "cacheWrite", "cacheWrite5m", "cacheWrite1h", "cacheRead", "output", "total"],
+      "properties": {
+        "input": { "type": "number", "description": "Uncached input tokens." },
+        "cacheWrite": { "type": "number" },
+        "cacheWrite5m": { "type": "number", "description": "Cache writes with a 5-minute TTL, when the harness reports the split." },
+        "cacheWrite1h": { "type": "number", "description": "Cache writes with a 1-hour TTL, when the harness reports the split." },
+        "cacheRead": { "type": "number" },
+        "output": { "type": "number" },
+        "total": { "type": "number", "description": "input + cacheWrite + cacheRead + output." }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": ["tokens", "reportedCostUsd", "estCostUsd", "turns", "toolCalls", "failedToolCalls", "durationMs"],
+      "properties": {
+        "tokens": { "$ref": "#/$defs/tokens" },
+        "reportedCostUsd": { "$ref": "#/$defs/nullableNumber", "description": "Sum of costs the harness reported; null if none." },
+        "estCostUsd": { "$ref": "#/$defs/nullableNumber", "description": "API-equivalent estimate; null if any model had no known rate." },
+        "turns": { "type": "integer", "description": "Model requests, excluding auxiliary ones." },
+        "toolCalls": { "type": "integer" },
+        "failedToolCalls": { "type": "integer" },
+        "durationMs": { "type": "number", "description": "Sum of per-session active spans." }
+      }
+    },
+    "stage": {
+      "allOf": [
+        { "$ref": "#/$defs/totals" },
+        {
+          "type": "object",
+          "required": ["name", "harness", "primaryModel", "models", "sessionIds", "peakContextTokens", "contextWindow", "startedAt", "endedAt"],
+          "properties": {
+            "name": { "type": "string" },
+            "harness": { "type": "string" },
+            "primaryModel": { "type": ["string", "null"] },
+            "models": { "type": "array", "items": { "type": "string" } },
+            "sessionIds": { "type": "array", "items": { "type": "string" } },
+            "peakContextTokens": { "type": "number" },
+            "contextWindow": { "$ref": "#/$defs/nullableNumber" },
+            "startedAt": { "type": "string", "format": "date-time" },
+            "endedAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      ]
+    },
+    "run": {
+      "allOf": [
+        { "$ref": "#/$defs/totals" },
+        {
+          "type": "object",
+          "required": ["id", "startedAt", "endedAt", "stages"],
+          "properties": {
+            "id": { "type": "string" },
+            "startedAt": { "type": "string", "format": "date-time" },
+            "endedAt": { "type": "string", "format": "date-time" },
+            "stages": { "type": "array", "items": { "$ref": "#/$defs/stage" } }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    { "$ref": "#/$defs/totals" },
+    {
+      "type": "object",
+      "required": ["schemaVersion", "generatedAt", "title", "selector", "attribution", "billing", "rates", "runs"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "title": { "type": ["string", "null"] },
+        "selector": {
+          "type": "object",
+          "properties": {
+            "where": { "type": "object", "additionalProperties": { "type": "string" } },
+            "workflowRunId": { "type": "string" },
+            "sessions": { "type": "array", "items": { "type": "string" } },
+            "commits": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "attribution": {
+          "type": "object",
+          "required": ["methods", "sessionIds", "warnings"],
+          "properties": {
+            "methods": { "type": "array", "items": { "enum": ["attributes", "workflow-run", "sessions", "commits", "all"] } },
+            "sessionIds": { "type": "array", "items": { "type": "string" } },
+            "warnings": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "billing": {
+          "type": ["object", "null"],
+          "properties": {
+            "billedTo": { "type": "string" },
+            "executionType": { "type": "string" }
+          }
+        },
+        "rates": {
+          "type": "object",
+          "required": ["asOf"],
+          "properties": { "asOf": { "type": "string" } }
+        },
+        "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } }
+      }
+    }
+  ]
+}

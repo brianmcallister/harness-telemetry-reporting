@@ -1,0 +1,49 @@
+{
+  "name": "harness-telemetry-reporting",
+  "version": "0.1.0",
+  "description": "Build pull request cost and usage reports from existing coding-agent OpenTelemetry data.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "harness-telemetry": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "example": "node scripts/make-example.mjs && npm run build --silent && node dist/cli.js report -i examples -c examples/harness-telemetry.config.json --where pr.issue=155"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brianmcallister/harness-telemetry-reporting.git"
+  },
+  "keywords": [
+    "claude-code",
+    "opentelemetry",
+    "telemetry",
+    "pull-request",
+    "github",
+    "cost"
+  ]
+}
