@@ -1,0 +1,10 @@
+{
+  "heading": "Run telemetry",
+  "runKey": "pr.run",
+  "stageKey": "pr.stage",
+  "stageOrder": ["Analyzer", "Planner", "Plan Validator", "Implementer", "Reviewer"],
+  "billing": {
+    "executionType": "Local",
+    "billedTo": "Operator's Anthropic subscription"
+  }
+}
