@@ -35,7 +35,7 @@ export interface ModelRequestEvent {
   tokens: TokenSplit;
   /** Cost as reported by the harness itself, if it reports one. */
   reportedCostUsd: number | null;
-  /** e.g. main, subagent, auxiliary. */
+  /** e.g. sdk, repl_main_thread, agent:builtin:general-purpose, generate_session_title. */
   querySource: string | null;
   attributes: Attributes;
 }

@@ -110,6 +110,16 @@ function sumNullable(values: Array<number | null>, allRequired: boolean): number
   return any ? total : null;
 }
 
+/**
+ * Claude Code's own housekeeping requests, which are not agent turns. Events
+ * name the subsystem that made the request; "auxiliary" is the grouped value.
+ */
+const AUXILIARY_SOURCES = new Set(["auxiliary", "generate_session_title", "compact"]);
+
+function isAuxiliary(e: ModelRequestEvent): boolean {
+  return e.querySource !== null && AUXILIARY_SOURCES.has(e.querySource);
+}
+
 function startOf(e: TelemetryEvent): number {
   return e.timeMs - (e.durationMs ?? 0);
 }
@@ -140,8 +150,7 @@ function totalsFor(events: TelemetryEvent[], rates: RateTable): Totals {
       addTokens(tokens, e.tokens);
       reported.push(e.reportedCostUsd);
       estimated.push(estimateCost(rates, e.model, e.tokens));
-      // Auxiliary requests (titles, summaries) are not agent turns.
-      if (e.querySource !== "auxiliary") turns += 1;
+      if (!isAuxiliary(e)) turns += 1;
     } else {
       toolCalls += 1;
       if (!e.success) failedToolCalls += 1;

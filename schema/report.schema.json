@@ -26,7 +26,7 @@
         "tokens": { "$ref": "#/$defs/tokens" },
         "reportedCostUsd": { "$ref": "#/$defs/nullableNumber", "description": "Sum of costs the harness reported; null if none." },
         "estCostUsd": { "$ref": "#/$defs/nullableNumber", "description": "API-equivalent estimate; null if any model had no known rate." },
-        "turns": { "type": "integer", "description": "Model requests, excluding auxiliary ones." },
+        "turns": { "type": "integer", "description": "Model requests, including subagents, excluding session titles and context compaction." },
         "toolCalls": { "type": "integer" },
         "failedToolCalls": { "type": "integer" },
         "durationMs": { "type": "number", "description": "Sum of per-session active spans." }
