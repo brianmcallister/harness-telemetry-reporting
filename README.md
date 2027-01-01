@@ -68,9 +68,11 @@ OTEL_RESOURCE_ATTRIBUTES="pr.issue=155,pr.run=20261027T155742Z,pr.stage=Planner"
 
 Then select on them with `--where pr.issue=155`. The tool groups runs by `pr.run` and stages by `pr.stage` by default, and both keys can be changed in the config file. This fits automated pipelines, where each stage is its own process.
 
-### CI workflow runs
+In GitHub Actions, put the run id in `pr.run`, for example `pr.run=${{ github.run_id }}`. Claude Code does not report it on its own. Values must be percent-encoded, so a stage called "Plan Validator" is written `pr.stage=Plan%20Validator`.
 
-Sessions started in GitHub Actions carry `workflow.run_id`. Select them with `--workflow-run <id>`.
+### Claude Code workflow runs
+
+Agents spawned by Claude Code's Workflow tool carry `workflow.run_id`, a value starting with `wf_`. Select one with `--workflow-run <id>`. This is not a GitHub Actions run id.
 
 ### Commits
 
@@ -84,10 +86,18 @@ With it, Claude Code reports the SHA of every commit it makes. The tool then inc
 
 This is the right option for interactive work, but it is less exact. A session that also committed to another branch is included whole, and the report warns when that happens. Note that `OTEL_LOG_TOOL_DETAILS` also exports tool parameters such as shell commands, so check that fits your data policy.
 
+## Installing
+
+The package is not on npm yet. Install it from a pinned commit, which builds it on install:
+
+```sh
+npm install "git+https://github.com/brianmcallister/harness-telemetry-reporting.git#<commit>"
+```
+
 ## Usage
 
 ```sh
-npx harness-telemetry-reporting report \
+npx harness-telemetry report \
   --input /var/otel \
   --config harness-telemetry.config.json \
   --where pr.issue=155 \
@@ -100,7 +110,7 @@ To insert the section into a pull request body, add `--pr owner/repo#123 --injec
 To re-render a saved JSON report, for example after changing the heading:
 
 ```sh
-npx harness-telemetry-reporting render --report report.json
+npx harness-telemetry render --report report.json
 ```
 
 If nothing matches the selector, the tool writes nothing and exits with status 2, so a misconfigured job never posts an empty report. Pass `--allow-empty` to override this.

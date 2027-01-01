@@ -113,7 +113,7 @@ function footnotes(report: Report): string {
 function attributionNote(report: Report): string {
   const labels: Record<string, string> = {
     attributes: "telemetry attributes",
-    "workflow-run": "the CI workflow run",
+    "workflow-run": "the Claude Code workflow run",
     sessions: "explicit session ids",
     commits: "the commits on this pull request",
     all: "all supplied telemetry",

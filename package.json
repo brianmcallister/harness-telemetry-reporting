@@ -26,6 +26,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "prepare": "npm run build",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "example": "node scripts/make-example.mjs && npm run build --silent && node dist/cli.js report -i examples -c examples/harness-telemetry.config.json --where pr.issue=155"
   },

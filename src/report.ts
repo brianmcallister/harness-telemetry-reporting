@@ -63,7 +63,7 @@ export interface BillingInfo {
 }
 
 export interface GroupingOptions {
-  /** Attribute that identifies a run. Falls back to workflow.run_id, then session.id. */
+  /** Attribute that identifies a run. Falls back to session.id. */
   runKey?: string;
   /** Attribute that names a stage within a run. Falls back to fallbackStage. */
   stageKey?: string;
@@ -216,7 +216,7 @@ export function buildReport(selection: Selection, selector: Selector, options: B
   const fallbackStage = options.fallbackStage ?? "Session";
   const order = options.stageOrder ?? [];
 
-  const runId = (e: TelemetryEvent) => e.attributes[runKey] ?? e.attributes["workflow.run_id"] ?? e.sessionId;
+  const runId = (e: TelemetryEvent) => e.attributes[runKey] ?? e.sessionId;
   const stageName = (e: TelemetryEvent) => e.attributes[stageKey] ?? fallbackStage;
 
   const runs: RunReport[] = [];
