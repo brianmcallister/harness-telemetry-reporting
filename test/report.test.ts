@@ -107,6 +107,21 @@ describe("buildReport", () => {
   });
 });
 
+describe("run grouping", () => {
+  it("does not split a run by Claude Code's Workflow tool id", () => {
+    const evs = normalize(
+      parseOtlpText(
+        exportLine({}, [
+          apiRequest(T0, "s1", { in: 1, cw: 1, cr: 1, out: 1 }),
+          { ...apiRequest(T0 + 1000, "s1", { in: 1, cw: 1, cr: 1, out: 1 }), attrs: { ...apiRequest(T0, "s1", { in: 1, cw: 1, cr: 1, out: 1 }).attrs, "workflow.run_id": "wf_1" } },
+        ]),
+      ),
+    );
+    const report = buildReport(selectEvents(evs, {}), {}, { rates: defaultRates });
+    expect(report.runs.map((r) => r.id)).toEqual(["s1"]);
+  });
+});
+
 describe("upsertSection", () => {
   it("appends, then replaces in place", () => {
     const once = upsertSection("Intro\n\nCloses #155", "## A");

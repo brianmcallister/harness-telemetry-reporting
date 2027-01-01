@@ -22,7 +22,8 @@ Input:
 
 Selection (combine freely; all must match):
   --where <key=value>     Match a telemetry attribute (repeatable)
-  --workflow-run <id>     Match the workflow.run_id attribute
+  --workflow-run <id>     Match a Claude Code Workflow tool run (wf_...),
+                          not a GitHub Actions run
   --session <id>          Match a session id (repeatable)
   --commits <sha,...>     Include whole sessions that made these commits
   --pr <owner/repo#n>     Pull request to inject into; with --commits-from-pr,

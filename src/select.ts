@@ -5,7 +5,8 @@ import type { TelemetryEvent } from "./types.js";
  *
  * - where: exact attribute matches, typically custom keys set through
  *   OTEL_RESOURCE_ATTRIBUTES (e.g. "pr.issue=155"). The most precise option.
- * - workflowRunId: the workflow.run_id attribute on CI-launched sessions.
+ * - workflowRunId: the workflow.run_id attribute (prefixed "wf_") on
+ *   agents spawned by Claude Code's Workflow tool. Not a GitHub Actions run id.
  * - sessions: explicit session ids.
  * - commits: SHAs on the pull request. Every session that produced one of
  *   these commits is included whole. Needs OTEL_LOG_TOOL_DETAILS=1.
