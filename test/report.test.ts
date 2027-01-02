@@ -107,6 +107,17 @@ describe("buildReport", () => {
   });
 });
 
+describe("turns", () => {
+  it("counts main and subagent requests but not housekeeping", () => {
+    const t = { in: 1, cw: 1, cr: 1, out: 1 };
+    const sources = ["sdk", "repl_main_thread", "agent:builtin:general-purpose", "generate_session_title", "compact", "auxiliary"];
+    const evs = normalize(parseOtlpText(exportLine({}, sources.map((source, i) => apiRequest(T0 + i, "s1", { ...t, source })))));
+    const report = buildReport(selectEvents(evs, {}), {}, { rates: defaultRates });
+    expect(report.turns).toBe(3);
+    expect(report.tokens.input).toBe(6);
+  });
+});
+
 describe("run grouping", () => {
   it("does not split a run by Claude Code's Workflow tool id", () => {
     const evs = normalize(

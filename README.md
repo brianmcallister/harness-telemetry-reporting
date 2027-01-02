@@ -155,7 +155,7 @@ Telemetry does not say who pays for a session, so the billing line comes from co
 | Cache write, cache read, tokens out | `cache_creation_tokens`, `cache_read_tokens`, `output_tokens` |
 | Cost | Sum of the `cost_usd` Claude Code reports for each request |
 | Est. cost | The token split priced with the built-in rate table, in USD per million tokens. Cache writes are priced by TTL when the 5-minute and 1-hour split is reported |
-| Turns | Model requests, excluding auxiliary ones such as title generation |
+| Turns | Model requests, including subagents, excluding session titles and context compaction |
 | Tools | `tool_result` events, with failures counted separately |
 | Peak context | The largest single prompt in the stage: input plus cache read plus cache write |
 | Time | For each session, first request start to last event, summed across sessions |
